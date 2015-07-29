@@ -14,74 +14,94 @@ CREATE CountMinSketch VIEW channel.trends
 
 ## USE
 
+`USE` sets the session namespace so that the namespace does not need to be explicitly declared.
+
 ```
-USE synapse.lighting;
+USE acme.example
+```
+
+## CREATE NAMESPACE
+
+`CREATE NAMESPACE` creates a namespace... Namespaces resemble a directory structure which encapsulates `LOG`s and `VIEW`s but also sub-namespaces.
+
+There are a few caveats for creating namespaces:
+
+1. Only the admin account can create *root* namespaces.
+
+Root namespaces are top-level containers (ie. they don't have periods in their names).
+
+2. The admin user can also create sub-namespaces for any existing namespace.
+3. Non-admin users can create namespaces underneath a root if they have the permission 'create.namespace' for the parent namespace.
+4. Permissions are transferred to sub-namespaces by default. If this behavior is undesired, the user needs to be explicitly restricted.
+
+```
+CREATE NAMESPACE acme
 ```
 
 ## CREATE ROLE
 
 ```
-CREATE ROLE guest FOR NAMESPACE synapse.*;
+CREATE ROLE guest FOR NAMESPACE acme;
 ```
 
 ## REMOVE ROLE
 
 ```
-REMOVE ROLE guest FOR NAMESPACE synapse.*;
+REMOVE ROLE guest FOR NAMESPACE acme;
 ```
 
 ## ADD PERMISSION
 
 ```
-ADD PERMISSIONS log.insert, log.create, log.drop TO ROLE guest ON NAMESPACE synapse.*;
+ADD PERMISSIONS log.insert, log.create, log.drop TO ROLE guest ON NAMESPACE acme;
 ```
 
 ## REMOVE PERMISSION
 
 ```
-REMOVE PERMISSION log.drop FROM ROLE guest ON NAMESPACE synapse.*;
+REMOVE PERMISSION log.drop FROM ROLE guest ON NAMESPACE acme;
 ```
 
 ## ADD USER
 
 ```
-ADD USER max.franks TO NAMESPACE synapse.lighting WITH ROLE guest;
+ADD USER max.franks TO NAMESPACE acme.example WITH ROLE guest;
 ```
 
 ## REMOVE USER
 
 ```
-REMOVE USER max.franks;
+REMOVE USER marvin.martian;
 ```
 
 ## SET <> FOR USER <> TO <>;
 
 ```
-SET PASSWORD FOR USER max.franks TO "synapse";
+SET PASSWORD FOR USER marvin.martian TO "not password";
 ```
 
 ## ADD PUBLIC KEY
 
 ```
-ADD PUBLIC KEY "..." FOR USER max.franks;
+ADD PUBLIC KEY "..." FOR USER marvin.martian;
 ```
 
 ## REMOVE PUBLIC KEY
 
 ```
-REMOVE PUBLIC KEY "..." FOR USER max.franks;
+REMOVE PUBLIC KEY "..." FOR USER marvin.martian;
 ```
 
 ## ADD ROLE
 
 ```
-ADD ROLE guest FOR USER max.franks ON NAMESPACE synapse.*;
+ADD ROLE guest FOR USER max.franks ON NAMESPACE acme;
 ```
 
 ## REMOVE ROLE
 
 ```
-REMOVE ROLE guest FOR USER max.franks ON NAMESPACE synapse.*;
+REMOVE ROLE guest FOR USER max.franks ON NAMESPACE acme;
 ```
 
 ## ADD API SECRET
