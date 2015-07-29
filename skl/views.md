@@ -27,9 +27,7 @@ USE acme.example
 There are a few caveats for creating namespaces:
 
 1. Only the admin account can create *root* namespaces.
-
-Root namespaces are top-level containers (ie. they don't have periods in their names).
-
+  1. Root namespaces are top-level containers (ie. they don't have periods in their names).
 2. The admin user can also create sub-namespaces for any existing namespace.
 3. Non-admin users can create namespaces underneath a root if they have the permission 'create.namespace' for the parent namespace.
 4. Permissions are transferred to sub-namespaces by default. If this behavior is undesired, the user needs to be explicitly restricted.
