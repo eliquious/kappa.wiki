@@ -1,22 +1,18 @@
+NOTE: This is a **DRAFT** and is a work in progress.
 
-
-## CREATE VIEW
-
-```
-CREATE CountMinSketch VIEW channel.trends 
-    FROM LOG news.subsilent:posts p
-        WHERE p.url STARTSWITH "twitter"
-    WITH OPTIONS {
-        replication_factor: 3
-        size: 30
-};
-```
+This document outlines the *SKL* or *Simple Kappa Language*.
 
 ## USE
 
-`USE` sets the session namespace so that the namespace does not need to be explicitly declared.
+`USE` sets the session namespace so that the namespace does not need to be explicitly declared in more complex queries.
+
+#### Example
 
 ```
+// Root namespace
+USE acme
+
+// Sub-namespace
 USE acme.example
 ```
 
@@ -32,8 +28,14 @@ There are a few caveats for creating namespaces:
 3. Non-admin users can create namespaces underneath a root if they have the permission 'create.namespace' for the parent namespace.
 4. Permissions are transferred to sub-namespaces by default. If this behavior is undesired, the user needs to be explicitly restricted.
 
+#### Example
+
 ```
+// Must be admin user to execute this command successfully
 CREATE NAMESPACE acme
+
+// Admin not required to create sub-namespaces
+CREATE NAMESPACE acme.example
 ```
 
 ## CREATE ROLE
