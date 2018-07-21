@@ -8,7 +8,7 @@ Events can be manipulated by either UDFs or built-in functions. The `EACH` keywo
 #### Specification
 
 ```
-INSERT [EACH] 
+INSERT [EACH]
     [ func(<document,>) | <document,> ]
     INTO <name>;
 ```
@@ -38,3 +38,43 @@ INSERT { ... } INTO LOG abc;
 INSERT EACH [{...}, {...}, {...}, {...}] INTO LOG abc;
 
 ```
+
+INSERT {
+  type:'nested',
+  content: {
+    content: 'nested object',
+    x:1,
+    y: {str:'hi', str2:'there'},
+    z:true
+  }
+} INTO LOG abc;
+
+INSERT INTO LOG abc {
+  type:'nested',
+  content: {
+    content: 'nested object',
+    x:1,
+    y: {str:'hi', str2:'there'},
+    z:true
+  }
+};
+
+INSERT
+    type: 'nested',
+    content.content: 'nested object',
+    content.x: 1,
+    content.y.str: 'hi',
+    content.y.str2: 'there',
+    content.z: true
+INTO LOG abc;
+
+
+db.abc.insert({
+  type:'nested',
+  content: {
+    content: 'nested object',
+    x:1,
+    y: {str:'hi', str2:'there'},
+    z:true
+  }
+})

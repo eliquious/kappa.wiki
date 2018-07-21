@@ -3,14 +3,32 @@
 ## CREATE VIEW
 
 ```
-CREATE CountMinSketch VIEW channel.trends 
+CREATE CountMinSketch VIEW channel.trends
     FROM LOG news.subsilent:posts p
         WHERE p.url STARTSWITH "twitter"
     WITH OPTIONS {
         replication_factor: 3
         size: 30
 };
+
+USE synapse.lighting;
+
+// Types
+CREATE TYPE Voltage WITH deviceid uuid, voltage float64;
+CREATE TYPE MonthlyAverageVoltage WITH month int, year int, average float64;
+
+// Voltage Log
+CREATE LOG voltages USING TYPE Voltage CLUSTERED BY deviceid;
+
+CREATE AGGREGATE MonthlyAverage() AS monthly.voltages
+    FROM voltages v
+    USING TYPE MonthlyAverageVoltage;
+
+SELECT FROM monthly.voltages v WHERE v.deviceid = '123098120398102983';
+
 ```
+
+Functional views need to be able to resume work from a checkpoint. They also need to emit values in order to save state.
 
 ## USE
 
@@ -18,11 +36,41 @@ CREATE CountMinSketch VIEW channel.trends
 USE synapse.lighting;
 ```
 
+db.use('synapse.lighting')
+
+## SHOW
+
+`SHOW` lists various system details based on user credentials. The information show is for the current namespace;
+
+```
+SHOW NAMESPACES;
+SHOW LOGS;
+SHOW VIEWS;
+SHOW USERS;
+SHOW ROLES;
+```
+
+## DESCRIBE
+
+```
+DESCRIBE TYPE Location;
+DESCRIBE LOG <name>;
+DESCRIBE VIEW <name>;
+DESCRIBE ROLE <role>;
+DESCRIBE USER <username>;
+
+```
+
+var Location = db.types('Location')
+Location.desc();
+
 ## CREATE ROLE
 
 ```
 CREATE ROLE guest FOR NAMESPACE synapse.*;
 ```
+
+db.roles.create('synapse.lighting', 'guest');
 
 ## REMOVE ROLE
 
@@ -30,11 +78,23 @@ CREATE ROLE guest FOR NAMESPACE synapse.*;
 REMOVE ROLE guest FOR NAMESPACE synapse.*;
 ```
 
+db.roles.remove('synapse.lighting', 'guest');
+
 ## ADD PERMISSION
 
 ```
-ADD PERMISSIONS log.insert, log.create, log.drop TO ROLE guest ON NAMESPACE synapse.*;
+ADD PERMISSIONS insert.log, create.log, drop.log TO ROLE guest ON NAMESPACE synapse.*;
+ADD ALL PERMISSIONS TO ROLE guest ON NAMESPACE acme.crates;
 ```
+
+var permissions = ['insert.log', 'create.log', 'drop.log'];
+var ns = namespaces('lighting');
+db.roles('guest').addPermissions(permissions);
+
+
+db.use('synapse.lighting');
+db.roles('guest').removePermission('log.drop');
+
 
 ## REMOVE PERMISSION
 
@@ -52,6 +112,7 @@ ADD USER max.franks TO NAMESPACE synapse.lighting WITH ROLE guest;
 
 ```
 REMOVE USER max.franks;
+REMOVE USER max.franks FROM NAMESPACE acme;
 ```
 
 ## SET <> FOR USER <> TO <>;
@@ -98,35 +159,37 @@ REMOVE API SECRET <hex> FOR ROLE news;
 
 ### Permission List
 
+Permissions are applied to a scope. For instance, a namespace and a log or view.
+
 ```
-logs.insert
-logs.select
-logs.create
-logs.drop
-logs.show
+insert.logs
+select.logs
+create.logs
+drop.logs
+show.logs
 
-users.add
-users.remove
-users.update
-users.grant
-users.assign
-users.show
+add.users
+remove.users
+update.users
+grant.users
+assign.users
+show.users
 
-roles.create
-roles.delete
-roles.update
-roles.show
+create.roles
+delete.roles
+update.roles
+show.roles
 
-views.create
-views.drop
-views.select
-views.update
-views.show
+create.views
+drop.views
+select.views
+update.views
+show.views
 
-namespaces.create
-namespaces.show
-namespaces.drop
-namespaces.use
+create.namespaces
+show.namespaces
+drop.namespaces
+use.namespaces
 ```
 
 ## GENERATE TOKEN
@@ -138,7 +201,7 @@ GENERATE TOKEN FOR ROLE news USING SALT '...';
 ### Request Header
 
 ```
-Authentication: K <salt>:<role>:<secret>;
+Authentication: K <salt>:<role>:<public-hash>;
 ```
 
 ## SUBSCRIBE
@@ -157,5 +220,3 @@ SUBSCRIBE TO {...}
 ```
 UNSUBSCRIBE TO LOG subsilent.news:channels.trending;
 ```
-
-
